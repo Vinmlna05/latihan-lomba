@@ -1,25 +1,26 @@
-import '../css/app.css';
-import './bootstrap';
+// App.jsx
+import React, { useState } from 'react';
+import Dashboard from './pages/Dashboard';
+import KelolaReaktor from './pages/KelolaReaktor';
+import RiwayatData from './pages/RiwayatData';
 
-import { createInertiaApp } from '@inertiajs/react';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createRoot } from 'react-dom/client';
+function App() {
+  const [activeMenu, setActiveMenu] = useState('dashboard');
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+  const renderPage = () => {
+    switch (activeMenu) {
+      case 'dashboard':
+        return <Dashboard onMenuChange={setActiveMenu} />;
+      case 'kelola':
+        return <KelolaReaktor onMenuChange={setActiveMenu} />;
+      case 'riwayat':
+        return <RiwayatData onMenuChange={setActiveMenu} />;
+      default:
+        return <Dashboard onMenuChange={setActiveMenu} />;
+    }
+  };
 
-createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.jsx`,
-            import.meta.glob('./Pages/**/*.jsx'),
-        ),
-    setup({ el, App, props }) {
-        const root = createRoot(el);
+  return renderPage();
+}
 
-        root.render(<App {...props} />);
-    },
-    progress: {
-        color: '#4B5563',
-    },
-});
+export default App;
