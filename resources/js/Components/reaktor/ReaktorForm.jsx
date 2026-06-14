@@ -3,12 +3,22 @@ import React from 'react';
 import { styles } from '../../styles/styles';
 import Icon from '../common/Icon';
 
-const ReaktorForm = ({ namaInput, setNamaInput, lokasiInput, setLokasiInput, statusInput, setStatusInput, handleSubmit }) => {
+const ReaktorForm = ({ 
+  namaInput, 
+  setNamaInput, 
+  lokasiInput, 
+  setLokasiInput, 
+  statusInput, 
+  setStatusInput, 
+  handleSubmit,
+  isEditing = false,
+  onCancelEdit
+}) => {
   return (
     <div style={styles.card}>
       <div style={styles.cardTitleGroup}>
-        <Icon name="plus" size={20} />
-        <span>Tambah Reaktor Baru</span>
+        <Icon name={isEditing ? 'edit' : 'plus'} size={20} />
+        <span>{isEditing ? 'Ubah Data Reaktor' : 'Tambah Reaktor Baru'}</span>
       </div>
       
       <form onSubmit={handleSubmit}>
@@ -35,7 +45,7 @@ const ReaktorForm = ({ namaInput, setNamaInput, lokasiInput, setLokasiInput, sta
         </div>
         
         <div style={styles.formGroup}>
-          <label style={styles.label}>STATUS AWAL</label>
+          <label style={styles.label}>{isEditing ? 'STATUS REAKTOR' : 'STATUS AWAL'}</label>
           <div style={styles.selectWrapper}>
             <select 
               style={styles.select} 
@@ -50,10 +60,29 @@ const ReaktorForm = ({ namaInput, setNamaInput, lokasiInput, setLokasiInput, sta
           </div>
         </div>
         
-        <button type="submit" style={styles.btnSubmit}>
-          <Icon name="save" size={18} />
-          Simpan Reaktor
-        </button>
+        {isEditing ? (
+          <div style={{ display: 'flex', gap: '12px', marginTop: '2rem' }}>
+            <button 
+              type="button" 
+              onClick={onCancelEdit} 
+              style={{ ...styles.btnSubmit, backgroundColor: '#5c697c', color: '#fff', marginTop: 0, flex: 1 }}
+            >
+              Batal
+            </button>
+            <button 
+              type="submit" 
+              style={{ ...styles.btnSubmit, marginTop: 0, flex: 1.5 }}
+            >
+              <Icon name="save" size={18} />
+              Perbarui
+            </button>
+          </div>
+        ) : (
+          <button type="submit" style={styles.btnSubmit}>
+            <Icon name="save" size={18} />
+            Simpan Reaktor
+          </button>
+        )}
       </form>
     </div>
   );

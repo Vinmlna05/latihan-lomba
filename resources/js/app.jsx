@@ -1,8 +1,8 @@
 // App.jsx
 import React, { useState } from 'react';
-import Dashboard from './pages/Dashboard';
-import KelolaReaktor from './pages/KelolaReaktor';
-import RiwayatData from './pages/RiwayatData';
+import Dashboard from './Pages/Dashboard';
+import KelolaReaktor from './Pages/KelolaReaktor';
+import RiwayatData from './Pages/RiwayatData';
 
 function App() {
   const [activeMenu, setActiveMenu] = useState('dashboard');

@@ -1,46 +1,107 @@
 // pages/KelolaReaktor.jsx
-import React, { useState } from 'react';
-import MainLayout from '../layouts/MainLayout';
-import ReaktorForm from '../components/reaktor/ReaktorForm';
-import ReaktorTable from '../components/reaktor/ReaktorTable';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import MainLayout from '../Layouts/MainLayout';
+import ReaktorForm from '../Components/reaktor/ReaktorForm';
+import ReaktorTable from '../Components/reaktor/ReaktorTable';
 import { styles } from '../styles/styles';
 
 const KelolaReaktor = ({ onMenuChange }) => {
-  // Data State untuk simulasi tabel
-  const [reaktors, setReaktors] = useState([
-    { id: 'R-001', nama: 'Reaktor Alfa Utama', lokasi: 'Zona Utara, Blok A', status: 'AKTIF' },
-    { id: 'R-002', nama: 'Reaktor Beta Sub', lokasi: 'Zona Timur, Blok C', status: 'PERAWATAN' },
-    { id: 'R-003', nama: 'Reaktor Gamma', lokasi: 'Zona Selatan, Blok B', status: 'AKTIF' },
-    { id: 'R-004', nama: 'Reaktor Delta-T', lokasi: 'Zona Barat, Blok D', status: 'OFFLINE' },
-  ]);
+  // Data State dari PostgreSQL
+  const [reaktors, setReaktors] = useState([]);
+  const [editingReactor, setEditingReactor] = useState(null);
 
   // Form State
   const [namaInput, setNamaInput] = useState('');
   const [lokasiInput, setLokasiInput] = useState('');
   const [statusInput, setStatusInput] = useState('AKTIF');
 
-  // Aksi submit form tambah reaktor
-  const handleSubmit = (e) => {
+  // Fetch data dari database
+  const fetchReaktors = async () => {
+    try {
+      const response = await axios.get('/api/reactors');
+      setReaktors(response.data);
+    } catch (error) {
+      console.error('Gagal mengambil data reaktor:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchReaktors();
+  }, []);
+
+  // Aksi submit form (Tambah / Edit Reaktor)
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!namaInput || !lokasiInput) {
       alert('Mohon isi semua field!');
       return;
     }
 
-    const nextId = `R-00${reaktors.length + 1}`;
-    const newReaktor = {
-      id: nextId,
-      nama: namaInput,
-      lokasi: lokasiInput,
-      status: statusInput,
-    };
+    try {
+      if (editingReactor) {
+        // Mode Edit (PUT)
+        await axios.put(`/api/reactors/${editingReactor.id}`, {
+          nama: namaInput,
+          lokasi: lokasiInput,
+          status: statusInput,
+        });
 
-    setReaktors([...reaktors, newReaktor]);
+        alert(`Reaktor ${namaInput} berhasil diperbarui!`);
+        setEditingReactor(null);
+      } else {
+        // Mode Tambah (POST)
+        await axios.post('/api/reactors', {
+          nama: namaInput,
+          lokasi: lokasiInput,
+          status: statusInput,
+        });
+
+        alert(`Reaktor ${namaInput} berhasil ditambahkan!`);
+      }
+
+      setNamaInput('');
+      setLokasiInput('');
+      setStatusInput('AKTIF');
+      fetchReaktors();
+    } catch (error) {
+      console.error('Gagal menyimpan data reaktor:', error);
+      alert('Gagal menyimpan data reaktor!');
+    }
+  };
+
+  // Memicu pengisian form untuk mode edit
+  const handleEdit = (reaktor) => {
+    setEditingReactor(reaktor);
+    setNamaInput(reaktor.nama);
+    setLokasiInput(reaktor.lokasi);
+    setStatusInput(reaktor.status);
+  };
+
+  // Membatalkan mode edit
+  const handleCancelEdit = () => {
+    setEditingReactor(null);
     setNamaInput('');
     setLokasiInput('');
     setStatusInput('AKTIF');
-    
-    alert(`Reaktor ${namaInput} berhasil ditambahkan!`);
+  };
+
+  // Aksi hapus reaktor
+  const handleDelete = async (id) => {
+    if (!confirm(`Apakah Anda yakin ingin menghapus reaktor ${id}?`)) {
+      return;
+    }
+
+    try {
+      await axios.delete(`/api/reactors/${id}`);
+      if (editingReactor && editingReactor.id === id) {
+        handleCancelEdit();
+      }
+      fetchReaktors();
+    } catch (error) {
+      console.error('Gagal menghapus reaktor:', error);
+      alert('Gagal menghapus reaktor!');
+    }
   };
 
   return (
@@ -65,9 +126,15 @@ const KelolaReaktor = ({ onMenuChange }) => {
           statusInput={statusInput}
           setStatusInput={setStatusInput}
           handleSubmit={handleSubmit}
+          isEditing={!!editingReactor}
+          onCancelEdit={handleCancelEdit}
         />
         
-        <ReaktorTable reaktors={reaktors} />
+        <ReaktorTable 
+          reaktors={reaktors} 
+          onDelete={handleDelete} 
+          onEdit={handleEdit}
+        />
       </div>
     </MainLayout>
   );
